@@ -850,6 +850,11 @@ verify_and_set_flag_operation(int opr_type, struct tool_options *options)
 		goto out;
 	}
 
+	if (options->config_type_inx == ERR_HIST_TYPE && opr_type == CLEAR_FLAG) {
+		options->opr = opr_type;
+		return OK;
+	}
+
 	if (options->config_type_inx != FLAG_TYPE) {
 		print_error("-c | -o | -e operation only for the flag type");
 		goto out;
