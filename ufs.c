@@ -22,7 +22,7 @@
 #include "ufs_hmr.h"
 #include "ufs_emon.h"
 
-#define UFS_BSG_UTIL_VERSION	"8.14.13"
+#define UFS_BSG_UTIL_VERSION	"8.15.13"
 
 typedef int (*command_function)(struct tool_options *opt);
 
