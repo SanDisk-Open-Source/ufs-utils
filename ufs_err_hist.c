@@ -41,6 +41,8 @@
 #define EHS_MIN_BUF_ID 0x10
 #define EHS_MAX_BUF_ID 0xEF
 #define EHS_MAX_ENTRIES (EHS_MAX_BUF_ID - EHS_MIN_BUF_ID + 1)
+/* UFS4.0: BUF ID 0xFE clears the error history, no data transfer */
+#define EHS_CLEAR_BUF_ID 0xFE
 /* 3 bytes for Allocation Length field + 3 bytes for Buffer offset field*/
 #define READ_BUF_MAX_AVAIL_LEN (0xFFFFFF + 0xFFFFFF)
 #define BLOCKS_IN_FAD_BLOCK (MAX_IOCTL_BUF_SIZE / BLOCK_SIZE)
@@ -193,6 +195,25 @@ out:
 	return rc;
 }
 
+/*
+ * Supportability of the clear operation is vendor specific (indicated in
+ * dExtendedUFSFeaturesSupport), so just issue it and report the device status.
+ */
+static int clear_err_hist(int fd, __u8 sg_type)
+{
+	int rc;
+
+	rc = read_buffer(fd, NULL, BUFFER_EHS_MODE, EHS_CLEAR_BUF_ID, 0, 0,
+			sg_type);
+	if (rc) {
+		print_error("clear error history failed");
+		return rc;
+	}
+
+	printf("Error history is cleared\n");
+	return OK;
+}
+
 int do_err_hist(struct tool_options *opt)
 {
 	int rc = INVALID;
@@ -208,6 +229,11 @@ int do_err_hist(struct tool_options *opt)
 	}
 
 	WRITE_LOG("Start : %s cmd type %d", __func__, opt->idn);
+	if (opt->opr == CLEAR_FLAG) {
+		rc = clear_err_hist(fd, opt->sg_type);
+		goto out;
+	}
+
 	ehs_buf = calloc(1, EHS_DIR_ALLOC_LEN);
 	if (!ehs_buf) {
 		rc = -ENOMEM;
@@ -250,7 +276,8 @@ out:
 void err_hist_help(char *tool_name)
 {
 	printf("\n Error history command usage:\n");
-	printf("\n\t%s err_hist [-p] <path to device> \n", tool_name);
+	printf("\n\t%s err_hist [-c] [-p] <path to device> \n", tool_name);
+	printf("\n\t-c\tClear the error history (UFS4.0 and above)\n");
 	printf("\n\t-g\tsg struct ver - 0: SG_IO_VER3 (default), 1: SG_IO_VER4\n");
 	printf("\n\t-p\tPath to the block device\n");
 }

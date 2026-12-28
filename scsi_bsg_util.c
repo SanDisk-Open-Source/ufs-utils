@@ -133,7 +133,8 @@ int read_buffer(int fd, __u8 *buf, __u8 mode, __u8 buf_id,
 	WRITE_LOG("Start : %s\n", __func__);
 	ret = send_scsi_cmd(fd, read_buf_cmd, buf,
 			READ_BUF_CMDLEN, byte_count,
-			SG_DXFER_FROM_DEV, sg_type);
+			byte_count ? SG_DXFER_FROM_DEV : SG_DXFER_NONE,
+			sg_type);
 
 	if (ret < 0) {
 		print_error("SG_IO READ BUFFER data error ret %d", ret);
